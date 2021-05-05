@@ -229,7 +229,19 @@ myObj.ToggleRegen();
 //Enable with certain params
 myObj.ToggleRegen(5)(1.5);`
 
-So can I make it pure? Well, actually yes, I could. At least partially. Since a pure function must do two things, always giving the same output for a certain input, and not mutating its environment, I can create a handful of functions that delay these things until absolutely necessary. Here's the pseudocode for how I could write this function (and most others) to make themselves do something and stay pure, to pass it down the line:
+So can I make it pure? I'm honestly not too sure. I could easily accomplish something similar to this with two ToggleRegen functions, one that takes in no parameters and one that takes in an int, float, but that isn't functional. The definition of a pure function is a function that does the same thing every time with a given input, and it also can't mutate its environment. I guess this could be mitigated, but ugly and impractical, like so:
+
+`
+//Assume that myObj is an object's health controller script
+//Calling the HealController's ToggleRegen function
+
+//Enable/Disable
+myObj.ToggleRegen(myObj.CanRegen);
+
+//Enable with certain params
+myObj.ToggleRegen(5)(1.5)(myObj.CanRegen);
+`
+
 
 
 
