@@ -1,6 +1,6 @@
 # Overview
 
-For this project, I will be discussing and refactoring code from a school project last semester that I decided to take to the next step and continue to work on myself. I wrote a majority of the code for the project, and I will be refactoring any code that I revisit, and write any new code in as functional and clean of a way as possible. For the project, my main goal is to implement every function in a way that is easy enough for anyone to understand, as well as use programming techniques that would have made my life easier if I implemented beforehand.
+For this project, I will be discussing and refactoring code from a school project last semester that I decided to take to the next step and continue to work on myself. I wrote a majority of the code for the project, and I will be refactoring any code that I revisit, and write any new code in as functional and clean of a way as possible. For the project, my main goal is to implement every high-level function in a way that is easy enough for anyone to understand, as well as use some of the new programming techniques I learned in this class to help transform what I write from a science to an art.
 
 ## Beginning
 To start, I need to do some things to the health controller that the player, all enemies, and bosses have, and it needs a major refactoring. I'll paste the code down below.
@@ -201,7 +201,7 @@ To start, I need to do some things to the health controller that the player, all
         invulnTime = _invulnTime;
     }`
 
-As I am refactoring the code, a lot of it will be morphing to fit the needs of my new vision of the game, so not everything is a 1:1 replacement of the old code, but I think overall the new code is a lot cleaner. The only weird part that needs outside explanation is that enemies are object pooled, which is why there are a few methods for resetting health and things like that. I will discuss changes to the code individually as I see fit.
+As I am refactoring the code, a lot of it will be morphing to fit the needs of my new vision of the game, so not everything is a 1:1 replacement of the old code, but I think overall the new code is a lot cleaner.
 
 
 
