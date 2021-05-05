@@ -1,6 +1,6 @@
 # Overview
 
-For this project, I will be discussing and refactoring code from a school project last semester that I decided to take to the next step and continue to work on myself. I wrote a majority of the original code for the project in Unity C#, and I will be refactoring any code that I revisit, and write any new code as functional and clean of a way as possible. For the project, my main goal is to implement every high-level function in a way that is easy enough for anyone to understand, as well as use some of the new programming techniques I learned in this class to help transform what I write from a science to a form of art.
+For this project, I will be discussing and refactoring code from a school project last semester that I decided to take to the next step and continue to work on myself. I wrote a majority of the original code for the project in Unity C#, and I will be refactoring any code that I revisit as well as write any new code in as functional and clean of a way as possible. For the project, my main goal is to implement every high-level function in a way that is easy enough for anyone to understand, as well as use some of the new programming techniques I learned in this class to help transform what I write from a science to a form of art.
 
 ## A Note on Game Development
 Obviously, the fundamentals of game development kind of fight against the principals of functional programming: the essence of video games is that you change your environment, while functional programming sees that as a dirty side effect. Since I am writing code for a game, I can't make many functions pure, but I will do my best to talk about the *why* on particular functions, and explain what I would do if I could.
@@ -15,7 +15,7 @@ Honestly, just looking at the way I programmed last semester makes me wish I had
 
 You won't really see it in this project, but mine and my teammates "card tower" code is absolutely the reason why it has so far been such a pain in the butt to implement anything new. If we had all taken this class before and gotten out of it what I did, I could change under a dozen lines of code in order to switch some things around and get a new map working, instead of already investing hours into tweaking scene-specific things to have it not crash on startup. If you're at all interested to kind of see my frustrations and why this shouldn't be so hard, [here](https://docs.google.com/document/d/1OAhp4uKPmAlskUCfzijnkC8T-NeH_-CJOkNQ-RoYm08/edit?usp=sharing) is a link to the design document of [the game](https://zytion-levin.itch.io/street-magic) that I am remastering. 
 
-But anyways, I can confidently say that your class, and more specifically you, have opened my eyes and taught me more about how to code and think abstractly in ways that I previously genuinely got anxious and impostor-syndromey about, and for that I can't thank you enough. If I end up scoring a co-op during this COVID-19 weirdness it was definitely all your fault :). I wish I could have taken this class in person this year, because I wanted to thank you in-person and I'd probably end up talking a bit too long between classes about some of the stuff we learned. I didn't have a camera or a profile picture, so you never saw what I look like, but if [this dude](https://www.instagram.com/jaydeegrate/) ever comes up to you and starts talking, you know where it came from.
+But anyways, I can confidently say that your class, and more specifically you, have opened my eyes and taught me more about how to code and think abstractly in ways that I previously genuinely got anxious and impostor-syndromey about, and for that I can't thank you enough. If I end up scoring a co-op during this COVID-19 weirdness it was definitely all your fault :). I wish I could have taken classes in person this semester because I want to thank you in-person, but I'd probably have ended up talking a bit too long between classes about some of the stuff we learned, so maybe it's a good thing that I was locked up at home. I didn't have a camera or a profile picture, so you never saw what I look like, but if [this dude](https://www.instagram.com/jaydeegrate/) ever comes up to you and starts talking, you know where it came from.
 
 ### Beginning
 To start, I need to do some things to the health controller that the player, all enemies, and bosses have, and it needs a major refactoring. I'll paste the original code down below.
@@ -219,50 +219,25 @@ To start, I need to do some things to the health controller that the player, all
 
 
 ### First Attempts
-This is more language-specific than anything else, but I tried for a while to use delegates following some online blogs, but to no avail. I've *technically* used them before in my code, but that was me copy-pasting things that happened to work, and not me understanding what was going on. My first attempt was to create a delegate (which to my understanding is just a function that can be created and called) but I couldn't get the syntax to be correct for something that seems useful. By default, Unity doesn't include the 'using System;' statement, so I added that to actually be able to use Func<>, and I think it worked out for the better. 
+This is more language-specific than anything else, but I tried for a while to use delegates, funcs, and actions following some online blogs, but to no avail. I've *technically* used delegates before in my code, but that was me copy-pasting things that happened to work, and not me understanding what was going on. My first attempt was to create a delegate (which to my understanding is just a function that can be created and called) but I couldn't get the syntax to be correct for something that seems useful. By default, Unity doesn't include the 'using System;' statement, so I added that to actually be able to use Func<>, which enabled me to at least write some code, but didn't solve too many of my problems. 
 
-For the first functional-as-can-be function, I wanted the CanRegen function to make a lot more sense. In the game, some enemies will have regen, some won't, and because a single enemy-entity will be enabled/disabled (object pooler stuff) many times throughout, I figured it would make sense for this function to be a lot smarter. My goal with this is to rename it to ToggleRegen and accept either no paramaters (to toggle it on or off) or an int and a float (to enable it with those values). This is my gut instinct for the rough implementation:
+For the first functional-as-can-be function, I wanted the CanRegen function to make a lot more sense. In the game, some enemies will have regen, some won't, and because a single enemy-entity will be enabled/disabled (object pooler stuff) many times throughout, I figured it would make sense for this function to be a lot smarter. My goal with this is to rename it to ToggleRegen and accept either no paramaters (to toggle it between on or off) or an int and a float (to enable it with those values). This was my gut instinct for some form of curried implementation:
 
 ` public Func<int, float, bool> ToggleRegenTest = (int _regenAmount, float _timeToRegen) => { return true; };`
 
-This function takes in an int and float, and returns a bool. This isn't  what I want though, and apparently C# also supports 'Actions', which don't return anything, they just *do*. This seems like exactly what I want from my ToggleRegen function, but it also kind of catches me off guard though, since isn't functional programming all about passing information? This 'Action' instead of a 'Func' *directly violates the functional programing paradigm*, but is a must for Game Development. Obviously, nothing about this could be pure even if I wanted it to.
-
-This is the syntax I want to use as well as the output I would expect.
-
+This function takes in an int and float, and returns a bool. This isn't  what I want though, so using 'Actions', which don't return anything, seems like exactly what I want from my ToggleRegen function. That catches me off guard though, because isn't functional programming all about passing information? This 'Action' instead of a 'Func' *directly violates the functional programing paradigm*, but is a must for Game Development. Obviously, nothing about this could be pure even if I wanted it to. Ideally, this is the syntax I want to use as well as the result I would expect.
 
 ```
 
 //Assume that myObj is an object's health controller script
-//Calling the HealthController's ToggleRegen function
-
-//Enable/Disable
-myObj.ToggleRegen();
-
-
-//Enable with certain params
-myObj.ToggleRegen(5)(1.5);
+myObj.ToggleRegen(); //Turns regen on if it was previously off, and off if it was previously on
+myObj.ToggleRegen(5)(1.5); //Enables regen with 5hp per 1.5 seconds
 
 ```
 
+Neither of these functions are pure. ToggleRegen() would pass 0/2 tests, since not only does it mutate it's environment but it also will NEVER give the same result twice in a row. ToggleRegen(5)(1.5) would at least pass 1/2 tests, since you will have the same output every time, but it still mutates its environment.
 
-So can I make it pure? I'm honestly not too sure. I could easily accomplish something similar to this with two ToggleRegen functions, one that takes in no parameters and one that takes in an int, float, but that isn't functional. The definition of a pure function is a function that does the same thing every time with a given input, and it also can't mutate its environment. I guess this could be mitigated, but ugly and impractical, like so:
-
-
-```
-
-//Assume that myObj is an object's health controller script
-//Calling the HealController's ToggleRegen function
-
-//Enable/Disable
-myObj.ToggleRegen(myObj.CanRegen);
-
-//Enable with certain params
-myObj.ToggleRegen(5)(1.5)(myObj.CanRegen);
-
-
-```
-
-This is a step in the functional direction, but it is still far from pure. 
+So can I make it pure? I don't think so. I could easily accomplish this OOP style with two ToggleRegen functions, one that takes in no parameters and one that takes in an int and float, but that isn't functional. The definition of a pure function is a function that returns the same output every time with a given input, and doesn't mutate its environment. For ToggleRegen(), I could instead make it take an input for on/off which would at least give me the same result every time, but it still has to have a side effect somewhere down the line to be useful to me. So what can I do to make at least *something* functional for a functional programming class? Cheat of course!
 
 
 
