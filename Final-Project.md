@@ -5,7 +5,8 @@ For this project, I will be discussing and refactoring code from a school projec
 ## Beginning
 To start, I need to do some things to the health controller that the player, all enemies, and bosses have, and it needs a major refactoring. I'll paste the code down below.
 
-`[SerializeField] int maxHealth;
+`
+[SerializeField] int maxHealth;
 
     public int MaxHealth 
     { 
