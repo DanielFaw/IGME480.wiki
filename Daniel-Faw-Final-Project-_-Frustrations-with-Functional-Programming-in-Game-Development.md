@@ -237,7 +237,12 @@ myObj.ToggleRegen(5)(1.5); //Enables regen with 5hp per 1.5 seconds
 
 Neither of these functions are pure. ToggleRegen() would pass 0/2 tests, since not only does it mutate it's environment but it also will NEVER give the same result twice in a row. ToggleRegen(5)(1.5) would at least pass 1/2 tests, since you will have the same output every time, but it still mutates its environment.
 
-So can I make it pure? I don't think so. I could easily accomplish this OOP style with two ToggleRegen functions, one that takes in no parameters and one that takes in an int and float, but that isn't functional. The definition of a pure function is a function that returns the same output every time with a given input, and doesn't mutate its environment. For ToggleRegen(), I could instead make it take an input for on/off which would at least give me the same result every time, but it still has to have a side effect somewhere down the line to be useful to me. So what can I do to make at least *something* functional for a functional programming class? Cheat of course!
+So can I make it pure? I don't think so. I could easily accomplish this OOP style with two ToggleRegen functions, one that takes in no parameters and one that takes in an int and float, but that isn't functional. The definition of a pure function is a function that returns the same output every time with a given input, and doesn't mutate its environment. For ToggleRegen(), I could instead make it take an input for on/off which would at least give me the same result every time, but it still has to have a side effect somewhere down the line to be useful to me. So what can I do to make at least *something* functional for a functional programming final? Cheat of course!
+
+### Big Brain Time
+
+In class, we often used objects to wrap information to pass between functions. I knew Javascript could do that with no problem (and Observable by association), but I assumed C# wouldn't have this. I honestly assumed the only way I could have an 'object' of different types would be to have an array of strings, and cast those to whatever primitive I wanted, but after a bit of digging through the documentation, I found out that there is a way to do it just like Javascript, just more of a hassle because you know, C#.
+
 
 
 
