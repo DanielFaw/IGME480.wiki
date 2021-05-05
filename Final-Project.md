@@ -218,8 +218,9 @@ For the first functional-as-can-be function, I wanted the CanRegen function to m
 This function takes in an int and float, and returns a bool. This isn't  what I want though, and apparently C# also supports 'Actions', which don't return anything, they just *do*. This seems like exactly what I want from my ToggleRegen function, but it also kind of catches me off guard though, since isn't functional programming all about passing information? This 'Action' instead of a 'Func' *directly violates the functional programing paradigm*, but is a must for Game Development. Obviously, nothing about this could be pure even if I wanted it to.
 
 This is the syntax I want to use as well as the output I would expect.
+
 `
-//Assume that 'myObj' is an object's health controller script
+//Assume that myObj is an object's health controller script
 //Calling the HealthController's ToggleRegen function
 
 //Enable/Disable
