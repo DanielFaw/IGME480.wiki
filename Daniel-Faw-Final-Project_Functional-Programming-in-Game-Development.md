@@ -9,7 +9,7 @@ Also, I have never messed with lambdas, any delegates, or currying in C# before 
 ### Beginning
 To start, I need to do some things to the health controller that the player, all enemies, and bosses have, and it needs a major refactoring. I'll paste the original code down below.
 
-`
+```
     [SerializeField] int maxHealth;
 
     public int MaxHealth 
@@ -204,8 +204,8 @@ To start, I need to do some things to the health controller that the player, all
         canInvulnerable = true;
         invulnTime = _invulnTime;
     } 
-`
-# A Slight Rant and a Thank You
+```
+## A Slight Rant and a Thank You
 As I am refactoring the code, a lot of it will be morphing to fit the needs of my new vision of the game, so not everything is a 1:1 replacement of the old code, but I hope overall the new code will be a lot cleaner and easier to understand. 
 
 The rest of this section doesn't really pertain to the project, but I did kind of feel like venting it out. If you're busy grading all of these, just go ahead and go to the next section 'First Attempts'
