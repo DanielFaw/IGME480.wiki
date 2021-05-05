@@ -215,7 +215,24 @@ For the first functional-as-can-be function, I wanted the CanRegen function to m
 
 ` public Func<int, float, bool> ToggleRegenTest = (int _regenAmount, float _timeToRegen) => { return true; };`
 
-This function takes in an int and float, and returns a bool. This isn't super useful for what I want though, and apparently C# also supports 'Actions', which don't return anything, they just *do*. This seems like exactly what I want from my ToggleRegen function, but it also kind of catches me off guard though, since isn't functional programming all about passing information? This 'Action' instead of a 'Func' *directly violates the functional programing paradigm*, but is a must for Game Development. Obviously, nothing about this could be pure even if I wanted it to.
+This function takes in an int and float, and returns a bool. This isn't  what I want though, and apparently C# also supports 'Actions', which don't return anything, they just *do*. This seems like exactly what I want from my ToggleRegen function, but it also kind of catches me off guard though, since isn't functional programming all about passing information? This 'Action' instead of a 'Func' *directly violates the functional programing paradigm*, but is a must for Game Development. Obviously, nothing about this could be pure even if I wanted it to.
+
+This is the syntax I want to use as well as the output I would expect.
+`
+//Assume that 'myObj' is an object's health controller script
+//Calling the HealthController's ToggleRegen function
+
+//Enable/Disable
+myObj.ToggleRegen();
+
+//Enable with certain params
+myObj.ToggleRegen(5)(1.5);
+
+`
+
+So can I make it pure? Well, actually yes, I could. At least partially. Since a pure function must do two things, always giving the same output for a certain input, and not mutating its environment, I can create a handful of functions that delay these things until absolutely necessary. Here's the pseudocode for how I could write this function (and most others) to make themselves do something and stay pure, to pass it down the line:
+
+
 
 
 
