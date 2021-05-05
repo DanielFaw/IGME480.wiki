@@ -219,7 +219,10 @@ This function takes in an int and float, and returns a bool. This isn't  what I 
 
 This is the syntax I want to use as well as the output I would expect.
 
-`//Assume that myObj is an object's health controller script
+
+`
+
+//Assume that myObj is an object's health controller script
 //Calling the HealthController's ToggleRegen function
 
 //Enable/Disable
@@ -227,11 +230,16 @@ myObj.ToggleRegen();
 
 
 //Enable with certain params
-myObj.ToggleRegen(5)(1.5);`
+myObj.ToggleRegen(5)(1.5);
+
+`
+
 
 So can I make it pure? I'm honestly not too sure. I could easily accomplish something similar to this with two ToggleRegen functions, one that takes in no parameters and one that takes in an int, float, but that isn't functional. The definition of a pure function is a function that does the same thing every time with a given input, and it also can't mutate its environment. I guess this could be mitigated, but ugly and impractical, like so:
 
+
 `
+
 //Assume that myObj is an object's health controller script
 //Calling the HealController's ToggleRegen function
 
@@ -240,7 +248,10 @@ myObj.ToggleRegen(myObj.CanRegen);
 
 //Enable with certain params
 myObj.ToggleRegen(5)(1.5)(myObj.CanRegen);
+
+
 `
+
 
 
 
