@@ -219,17 +219,15 @@ This function takes in an int and float, and returns a bool. This isn't  what I 
 
 This is the syntax I want to use as well as the output I would expect.
 
-`
-//Assume that myObj is an object's health controller script
+`//Assume that myObj is an object's health controller script
 //Calling the HealthController's ToggleRegen function
 
 //Enable/Disable
 myObj.ToggleRegen();
 
-//Enable with certain params
-myObj.ToggleRegen(5)(1.5);
 
-`
+//Enable with certain params
+myObj.ToggleRegen(5)(1.5);`
 
 So can I make it pure? Well, actually yes, I could. At least partially. Since a pure function must do two things, always giving the same output for a certain input, and not mutating its environment, I can create a handful of functions that delay these things until absolutely necessary. Here's the pseudocode for how I could write this function (and most others) to make themselves do something and stay pure, to pass it down the line:
 
