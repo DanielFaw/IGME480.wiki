@@ -2,11 +2,15 @@
 
 For this project, I will be discussing and refactoring code from a school project last semester that I decided to take to the next step and continue to work on myself. I wrote a majority of the code for the project, and I will be refactoring any code that I revisit, and write any new code in as functional and clean of a way as possible. For the project, my main goal is to implement every high-level function in a way that is easy enough for anyone to understand, as well as use some of the new programming techniques I learned in this class to help transform what I write from a science to an art.
 
-## Beginning
-To start, I need to do some things to the health controller that the player, all enemies, and bosses have, and it needs a major refactoring. I'll paste the code down below.
+## A Note on Game Development
+Obviously, the fundamentals of game development kind of fight against the principals of functional programming: the essence of video games is that you change your environment, while functional programming sees that as a dirty side effect. Since I am writing code for a game, I can't make many functions pure, but I will do my best to talk about the *why* on particular functions, and explain what I would do if I could.
+Also, I have never messed with lambdas, delegates, or currying in C# before this project, so (as per project grading) I can confidently vouch that every single bullet point can be enthusiastically checked.
+
+### Beginning
+To start, I need to do some things to the health controller that the player, all enemies, and bosses have, and it needs a major refactoring. I'll paste the original code down below.
 
 `
-[SerializeField] int maxHealth;
+    [SerializeField] int maxHealth;
 
     public int MaxHealth 
     { 
@@ -199,7 +203,8 @@ To start, I need to do some things to the health controller that the player, all
     {
         canInvulnerable = true;
         invulnTime = _invulnTime;
-    }`
+    } 
+`
 
 As I am refactoring the code, a lot of it will be morphing to fit the needs of my new vision of the game, so not everything is a 1:1 replacement of the old code, but I think overall the new code is a lot cleaner.
 
