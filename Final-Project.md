@@ -208,5 +208,11 @@ To start, I need to do some things to the health controller that the player, all
 
 As I am refactoring the code, a lot of it will be morphing to fit the needs of my new vision of the game, so not everything is a 1:1 replacement of the old code, but I think overall the new code is a lot cleaner.
 
+### First Attempts
+This is more language-specific than anything else, but I tried for a while to use delegates following some online blogs, but to no avail. I've *technically* used them before in my code, but that was me copy-pasting things that happened to work, and not me understanding what was going on. My first attempt was to create a delegate (which to my understanding is just a function that can be created and called) but I couldn't get the syntax to be correct for something that seems useful. By default, Unity doesn't include the 'using System;' statement, so I added that to actually be able to use Func<>, and I think it worked out for the better. 
+For the first functional-as-can-be function, I wanted the CanRegen function to make a lot more sense. In the game, some enemies will have regen, some won't, and because a single enemy-entity will be enabled/disabled (object pooler stuff) many times throughout, I figured it would make sense for this function to be a lot smarter. My goal with this is to rename it to ToggleRegen and accept either no paramaters (to toggle it on or off) or an int and a float (to enable it with those values). This is my gut instinct for the rough implementation:
+` public Func<int, float, bool> ToggleRegenTest = (int _regenAmount, float _timeToRegen) => { return true; };`
+This function takes in an int and float, and returns a bool. This isn't super useful for what I want though, and apparently C# also supports 'Actions', which don't return anything, they just *do*. This seems like exactly what I want from my ToggleRegen function, but it also kind of catches me off guard though, since isn't functional programming all about passing information? This 'Action' instead of a 'Func' *directly violates the functional programing paradigm*, but is a must for Game Development. Obviously, nothing about this could be pure even if I wanted it to.
+
 
 
