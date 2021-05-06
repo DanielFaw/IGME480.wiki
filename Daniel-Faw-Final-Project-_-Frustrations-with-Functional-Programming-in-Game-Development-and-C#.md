@@ -338,7 +338,217 @@ After finding out that I can in fact (painfully.) curry functions, I can get bac
 In class, we often used objects to wrap information to pass between functions. I knew Javascript could do that with no problem (and Observable by association), but I assumed C# wouldn't have this. I honestly assumed the only way I could have an 'object' of different types would be to have an array of strings, and cast those to whatever primitive I wanted, but after a bit of digging through the documentation, I found out that there is a way to do it just like Javascript, just with more hassle and less flexibility because you know, C#.
 
 ### Conclusion
-So, after a lot of researching and even more trial and error (about 3.5 hours worth), I came to a dead end on it when time was up. I started to get pretty close, but learning about all of this Func<>, Action<>, and delegate stuff took a long time. I genuinely did sit here for around 12 hours straight and 1. Refactor some code, and 2. Teach myself stuff I was way too afraid to even look at before I started this class.
+So, after a lot of researching and even more trial and error (about 3.5 hours worth), I came to a dead end on it when time was up. I started to get pretty close, but learning about all of this Func<>, Action<>, and delegate stuff took a long time. I genuinely did sit here for around 12 hours straight and 1. Refactor some code, and 2. Teach myself stuff I was way too afraid to even look at before I started this class. This is what my actual HealthController code ended up looking like:
+
+``` 
+[SerializeField]
+    int maxHealth;
+
+    public int MaxHealth { get { return maxHealth; } }
+
+    private int currentHealth;
+    public int CurrentHealth { get { return currentHealth; } }
+
+    public float HealthPercent { get { return (float)currentHealth / (float)maxHealth; } }
+
+    private bool isAlive;
+    public bool IsAlive { get { return isAlive; } }
+
+    private bool isInvulnerable = false;
+    public bool IsInvulnerable { get { return isInvulnerable; } }
+
+    private bool canInvulnerable = false;
+    private float defaultInvulnTime = 0.3f;
+    private float invulnTime; //This is how long the invincibility lasts
+    private float invulnCounter = 0f;
+
+    private int defense;
+    public int Defense { get { return defense; } }
+    private bool regen = false;
+    private int regenAmount;
+    private float regenTime;
+    private float regenCounter;
+
+    private void Start()
+    {
+        invulnTime = defaultInvulnTime;
+    }
+
+    void OnEnable()
+    {
+        ResetHealthMechanics();
+    }
+
+    private void ResetHealthMechanics()
+    {
+        currentHealth = maxHealth;
+        isAlive = true;
+        defense = 0;
+        regen = false;
+        InvulnOn();
+    }
+
+    public void Update()
+    {
+        float currTime = Time.deltaTime;
+        UpdateInvuln(currTime);
+        UpdateRegen(currTime);
+    }
+
+    private void UpdateInvuln(float time)
+    {
+        if (CurrentlyInvulnerable())
+            IncrementInvuln(time);
+    }
+    private void UpdateRegen(float time)
+    {
+        if (CurrentlyRegenning())
+            IncrementRegen(time);
+    }
+
+    private bool CurrentlyRegenning()
+    {
+        return regen && isAlive;
+    }
+    private bool CurrentlyInvulnerable()
+    {
+        return canInvulnerable && isInvulnerable;
+    }
+    private void IncrementInvuln(float time)
+    {
+        invulnCounter += time;
+        if (invulnTime < invulnCounter)
+        {
+            isInvulnerable = false;
+            invulnCounter = 0;
+        }
+    }
+    private void IncrementRegen(float time)
+    {
+        regenCounter += time;
+        if (regenCounter > regenTime)
+        {
+            regenCounter = 0;
+            ChangeHealth(regenAmount);
+        }
+    }
+    /// <summary>
+    /// Makes the HealthController take damage. Returns isAlive
+    /// </summary>
+    /// <param name="damageAmount"></param>
+    /// <returns></returns>
+    public bool TakeDamage(int damageAmount, int armorPierce)
+    {
+        if (CurrentlyInvulnerable())
+            return true;
+        if (canInvulnerable)
+        {
+            isInvulnerable = true;
+            return DamageCalculation(damageAmount, armorPierce);
+        }
+        return DamageCalculation(damageAmount, armorPierce);
+    }
+
+    private bool DamageCalculation(int damageAmount, int armorPierce)
+    {
+        //Get the damage to take, cannot be lower than 1
+        //Max(damageAmount - (defense - armorPierce), 1) 
+        int damageTaken = Mathf.Max(damageAmount - defense + armorPierce, 1); //less algebra for compiler, idk if this matters for add/sub but I know it does for mult/div
+        return ChangeHealth(-damageTaken);
+    }
+
+    public bool ChangeHealth(int changeAmount)
+    {
+        currentHealth += changeAmount;
+        if (currentHealth > maxHealth)
+        {
+            currentHealth = maxHealth;
+            return true;
+        }
+
+        return (currentHealth > 0) ? true : false;
+    }
+
+    /// <summary>
+    /// Increases the max health by a certain percent and also heals by that amount. 1 = 100% = no change
+    /// </summary>
+    /// <param name="increasePercent"></param>
+    public void ChangeMaxHealth(float percentChange)
+    {
+        int newHealth = (int)(maxHealth * percentChange);
+        SetMaxHealth(newHealth);
+        ChangeHealth(newHealth);
+    }
+
+    //New function actually works properly and is pretty smart imo
+    private void SetMaxHealth(int amount)
+    {
+        int heal = Mathf.Max(amount - maxHealth, 0);
+        maxHealth = amount;
+        ChangeHealth(heal);
+    }
+
+    public void ToggleInvulnerable()
+    {
+        if (!canInvulnerable)
+            InvulnOn();
+        else
+            InvulnOff();
+    }
+    private void InvulnOn()
+    {
+        canInvulnerable = true;
+        isInvulnerable = true;
+        invulnCounter = 0;
+        invulnTime = defaultInvulnTime;
+    }
+    private void InvulnOff()
+    {
+        canInvulnerable = false;
+        isInvulnerable = false;
+        invulnCounter = 0;
+    }
+
+    /// <summary>
+    /// Enable regen with the set params
+    /// </summary>
+    /// <param name="_regenAmount"></param>
+    /// <param name="_timeToRegen"></param>
+    public void ToggleRegen(int _regenAmount, float _timeToRegen)
+    {
+        regen = true;
+        regenAmount = _regenAmount;
+        regenTime = _timeToRegen;
+        regenCounter = 0;
+    }
+
+    public void ToggleRegen()
+    {
+        regen = !regen;
+    }
+
+
+    public void ChangeDefense(int amount)
+    {
+        SetDefense(defense + amount);
+    }
+    private void SetDefense(int amount)
+    {
+        defense = amount;
+    }
+```
+
+I wish I had just spent more time working on currying functions and other functional programming stuff, but I didn't really understand it existed in the (painful.) capacity that it does until about 4 hours in. Regardless, I learned a lot from this project, and I thank you again for this class.
+
+
+# **EVERYTHING UNDER THIS LINE WAS SUBMITTED AFTER THE DEADLINE**
+
+***
+
+I still want to post some of the currying stuff for my own use, but it was submitted late, so do with that what you will.
+
+
+
 
 
 
