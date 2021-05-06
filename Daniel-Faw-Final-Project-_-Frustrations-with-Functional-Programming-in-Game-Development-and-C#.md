@@ -237,15 +237,104 @@ myObj.ToggleRegen(5)(1.5); //Enables regen with 5hp per 1.5 seconds
 
 The actual code of the ToggleRegen function doesn't really matter, because neither of these functions are pure. ToggleRegen() would pass 0/2 tests, since not only does it mutate it's environment but it also will NEVER give the same result twice in a row. ToggleRegen(5)(1.5) would at least pass 1/2 tests, since you will have the same output every time, but it still mutates its environment.
 
-So can I make it pure? I don't think so. I could easily accomplish this OOP style with two ToggleRegen functions, one that takes in no parameters and one that takes in an int and float, but that isn't functional. The definition of a pure function is a function that returns the same output every time with a given input, and doesn't mutate its environment. For ToggleRegen(), I could instead make it take an input for on/off which would at least give me the same result every time, but it still has to have a side effect somewhere down the line to be useful to me. So what can I do to make at least *something* functional for a functional programming final paper? Cheat of course!
+So can I make it pure? I don't think so. I could easily accomplish this OOP style with two ToggleRegen functions, one that takes in no parameters and one that takes in an int and float, but that isn't functional. The definition of a pure function is a function that returns the same output every time with a given input, and doesn't mutate its environment. For ToggleRegen(), I could instead make it take an input for on/off which would at least give me the same result every time, but it still has to have a side effect somewhere down the line to be useful to me. So what can I do to make at least *something* functional for a functional programming final paper? Cheat of course! But first...
+
+### Currying functions in C#
+Please correct me if I'm wrong, but a lot of what I got out of the class was the importance of currying functions (at least for functional programming). I had seen this before, although I didn't recognize the exact syntax, and it scared the absolute shit out of me. After doing a bit of research into it for C#, I can understand why - it looks 10x more confusing and scary than in Javascript/Observable. From what I can tell, this is what it to multiply 2 numbers together using currying...
+
+```
+//This would be inside a main method or whatever, 'MultiplyTogether' would be called
+Func<int, int, int> MultiplyTogether = (firstNum, secondNum) => firstNum * secondNum;
+
+//And the function you have to make to actually curry it? (this is outside of the main method, I just stuck it in a static class called Helper)
+//(I kept it right here because this is kind of the order I made it in, not order of actual code)
+
+public static Func<input1, Func<input2, mainOutput>> 
+CurryTwo<input1, input2, mainOutput>
+    (this Func<input1, input2, mainOutput> tempFuncName)
+{
+    return param1 => param2 => tempFuncName(param1, param2);
+}
+
+//Now you can curry some stuff. To call it, we're back in the main method, and you have some ugliness going on
+int num1 = 5;
+int num2 = 4;
+
+//You can just do the currying while you call, but it has an ugly, empty parenthesis at the front
+MultiplyTogether.CurryTwo()(num1)(num2);
+
+//To get rid of this, yet ANOTHER function has to be made inside the main method with all of this other stuff.
+Func<int, Func<int, int>> MultiplyTwoNumbers = (number1) => (number2) => MutiplyTogether.CurryTwo()(number1)(number2);
+
+//But it's nice, because now if we want to multiply two numbers together by currying them, we can just like you would any other language
+MultiplyTwoNumbers(num1)(num2) //output of 20 of course
+
+
+```
+
+
+So what about currying multiple functions together?
+
+Well, once you have the functions made, it's basically just like JavaScript. Assuming that this is just a continuation of the above code, I'll add a little bit to it, with the goal of taking 2 functions and calling them in a curry to get an output of: "My favorite way to use functions is definitely not like this, and a cool number is 35"
+
+```
+//We now need a different function to curry 3 things together (can be used to add 3 ints or concat 3 strings or anything like that)
+//As well as another different function to curry 5 things together (two numbers and three strings)
+//So again, these are kind of out on their own in a random class
+
+public static Func<input1, Func<input2, Func<input3, output>>>
+    CurryThree<input1, input2, input3, output>
+    (
+        this Func<input1, input2, input3, output> f
+    ) 
+{
+    return param1 => param2 => param3 => f(param1, param2, param3);
+}
+
+public static Func<input1, Func<input2, Func<input3, Func<input4, Func<input5, output>>>>>
+    CurryFive<input1, input2, input3, input4, input5, output>
+    (
+         this Func<input1, input2, input3, input4, input5, output> tempFunction
+    )
+{
+    return a => b => c => d => e => tempFunction(a, b, c, d, e);
+}
+
+//Back to main
+//The ability to multiply two numbers with a curried function already exists, so now I'll create one for adding 3 strings together
+//Also, just incase you don't know about the Func<> in C# (who would for this purpose???), the last param is the output, 
+//so <int, int, int, string> would take 3 ints and return a string
+
+Func<string, string, string, string> addStrings = (one, two, three) => one + two + three;
+
+//This gets rid of the ugly CurryThree()
+Func<string, Func<string, Func<string, string>>> stringsCurried = (first) => (second) => (third) => addStrings.CurryThree()(first)(second)(third);
+
+
+//Adding a number after an inputted string
+Func<int, string, string> messageThenNum = (number, message) => message + number;
+Func<int, Func<string, string>> messageThenNumber = (number) => (message) => messageThenNum.CurryTwo()(number)(message);
+
+//Putting it all together, the final result being multiplying 2 numbers, displaying a string, then tacking the number onto the end
+Func<int, int, string, string, string, string> messageAndMultiply = (num1, num2, string1, string2, string3) => messageThenNumber(MultiplyTwoNumbers(num1)(num2))(stringsCurried(string1)(string2)(string3));
+
+Func<int, Func<int, Func<string, Func<string, Func<string, string>>>>> messageCurried = (num1) => (num2) => (string1) => (string2) => (string3) => messageAndMultiply.CurryFive()(num1)(num2)(string1)(string2)(string3);
+
+//Finally, getting it all together for the desired output
+
+string testMessage = messageCurried(5)(7)("My favorite way to use functions ")("is definitely not like this,")(" and a cool number is ");
+
+
+```
+
 
 ### Big Brain Time
 
-First off is to try and learn how to curry functions and use functions as parameters. Messing around with [this blog post](https://www.c-sharpcorner.com/UploadFile/rmcochran/functional-programming-in-C-Sharp-currying/), I was able to get a pretty good idea about the syntax and stuff for C#, so now for the next task.
+First off is to try and learn how to curry functions and use them as parameters. Messing around with [this blog post](https://www.c-sharpcorner.com/UploadFile/rmcochran/functional-programming-in-C-Sharp-currying/) and some of the official documentation, I was able to get a pretty good idea about the syntax and stuff for C#, so now for the next task.
 
 In class, we often used objects to wrap information to pass between functions. I knew Javascript could do that with no problem (and Observable by association), but I assumed C# wouldn't have this. I honestly assumed the only way I could have an 'object' of different types would be to have an array of strings, and cast those to whatever primitive I wanted, but after a bit of digging through the documentation, I found out that there is a way to do it just like Javascript, just with more hassle and less flexibility because you know, C#.
 
-So, after a lot of researching and trial an error (about 2 hours worth), what about this?
+So, after a lot of researching and trial an error (about 3 hours worth), what about this?
 
 ```
 //Assume that myObj is an object's health controller script
