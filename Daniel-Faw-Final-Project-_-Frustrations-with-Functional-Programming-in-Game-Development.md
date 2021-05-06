@@ -11,7 +11,7 @@ As I am refactoring the code, a lot of it will be morphing to fit the needs of m
 
 **The rest of this section doesn't really pertain to the project, but I did kind of feel like venting it out. If you're busy grading all of these, just go ahead and go to the next section 'First Attempts'**
 
-Honestly, just looking at the way I programmed last semester makes me wish I had taken this class sooner. I won't lie, I didn't get the best grasp of functional programming, but the way I think about code in general has taken leaps and bounds because of the way you taught the class, and me being interested in some topics to explore further on my own. I definitely used to have a "go in swinging" mentality that lead to a lot of errors, unnoticed bugs, and what I'll call a "tower of cards" that would make my functions completely fail and need a rework for the slightest change. 
+Honestly, just looking at the way I programmed last semester makes me wish I had taken this class sooner. I won't lie, I didn't get the best grasp of functional programming, but the way I think about code in general has taken leaps and bounds because of the way you taught the class, and me being interested in some topics to explore further on my own. I definitely used to have a "go in swinging" mentality that lead to a lot of errors, unnoticed bugs, and what I'll call a "tower of cards" approach that would implement my functions as fast as humanly possible, but completely fail and need a rework for the slightest change. 
 
 You won't really see it in this project, but mine and my teammates "card tower" code is absolutely the reason why it has so far been such a pain in the butt to implement anything new. If we had all taken this class before and gotten out of it what I did, I could change under a dozen lines of code in order to switch some things around and get a new map working, instead of already investing hours into tweaking scene-specific things to have it not crash on startup. If you're at all interested to kind of see my frustrations and why this shouldn't be so hard, [here](https://docs.google.com/document/d/1OAhp4uKPmAlskUCfzijnkC8T-NeH_-CJOkNQ-RoYm08/edit?usp=sharing) is a link to the design document of [the game](https://zytion-levin.itch.io/street-magic) that I am remastering. 
 
@@ -235,13 +235,23 @@ myObj.ToggleRegen(5)(1.5); //Enables regen with 5hp per 1.5 seconds
 
 ```
 
-Neither of these functions are pure. ToggleRegen() would pass 0/2 tests, since not only does it mutate it's environment but it also will NEVER give the same result twice in a row. ToggleRegen(5)(1.5) would at least pass 1/2 tests, since you will have the same output every time, but it still mutates its environment.
+The actual code of the ToggleRegen function doesn't really matter, because neither of these functions are pure. ToggleRegen() would pass 0/2 tests, since not only does it mutate it's environment but it also will NEVER give the same result twice in a row. ToggleRegen(5)(1.5) would at least pass 1/2 tests, since you will have the same output every time, but it still mutates its environment.
 
-So can I make it pure? I don't think so. I could easily accomplish this OOP style with two ToggleRegen functions, one that takes in no parameters and one that takes in an int and float, but that isn't functional. The definition of a pure function is a function that returns the same output every time with a given input, and doesn't mutate its environment. For ToggleRegen(), I could instead make it take an input for on/off which would at least give me the same result every time, but it still has to have a side effect somewhere down the line to be useful to me. So what can I do to make at least *something* functional for a functional programming final? Cheat of course!
+So can I make it pure? I don't think so. I could easily accomplish this OOP style with two ToggleRegen functions, one that takes in no parameters and one that takes in an int and float, but that isn't functional. The definition of a pure function is a function that returns the same output every time with a given input, and doesn't mutate its environment. For ToggleRegen(), I could instead make it take an input for on/off which would at least give me the same result every time, but it still has to have a side effect somewhere down the line to be useful to me. So what can I do to make at least *something* functional for a functional programming final paper? Cheat of course!
 
 ### Big Brain Time
 
-In class, we often used objects to wrap information to pass between functions. I knew Javascript could do that with no problem (and Observable by association), but I assumed C# wouldn't have this. I honestly assumed the only way I could have an 'object' of different types would be to have an array of strings, and cast those to whatever primitive I wanted, but after a bit of digging through the documentation, I found out that there is a way to do it just like Javascript, just more of a hassle because you know, C#.
+First off is to try and learn how to curry functions and use functions as parameters. Messing around with [this blog post](https://www.c-sharpcorner.com/UploadFile/rmcochran/functional-programming-in-C-Sharp-currying/), I was able to get a pretty good idea about the syntax and stuff for C#, so now for the next task.
+
+In class, we often used objects to wrap information to pass between functions. I knew Javascript could do that with no problem (and Observable by association), but I assumed C# wouldn't have this. I honestly assumed the only way I could have an 'object' of different types would be to have an array of strings, and cast those to whatever primitive I wanted, but after a bit of digging through the documentation, I found out that there is a way to do it just like Javascript, just with more hassle and less flexibility because you know, C#.
+
+So, after a lot of researching and trial an error (about 2 hours worth), what about this?
+
+```
+//Assume that myObj is an object's health controller script
+object[] myParams = {5, 1.5f, true};
+
+```
 
 
 
