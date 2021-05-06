@@ -548,6 +548,73 @@ I wish I had just spent more time working on currying functions and other functi
 I still want to post some of the currying stuff for my own use, but it was submitted late, so do with that what you will.
 
 
+I got really, really close to figuring out some pretty pure functions for my hypothetical regen class inside of the two files I submitted. I'd even say that I accomplished 90% of what I was hoping to get (a function that toggled, and a function that changed).
+
+For toggling regen on/off, this is what I did
+
+```
+
+//Firstly, this is inside of the Health class, and are the gets/sets for values
+public object[] GetRegenParams()
+        {
+            object[] regenParams = { regenAmount, regenTime, canRegen };
+            return regenParams;
+        }
+
+        public void SetRegenParams(object[] enteredParams) //really gross please forgive me 
+        {
+            regenAmount = (int)enteredParams[0];
+            regenTime = (float)enteredParams[1];
+            canRegen = (bool)enteredParams[2];
+        }
+
+//Function to get the regen params of any HealthController (just named Health in the example program)
+Func<Health, object[]> getHealthParams = (hpObject) => hpObject.GetRegenParams();
+
+Func<object[], int> getAmount = (objParam) => (int)objParam[0]; //Get the regenAmount param
+Func<object[], float> getTime = (objParam) => (float)objParam[1];//Get the regenTime param
+Func<object[], bool> getEnabled = (objParam) => (bool)objParam[2];//Get the canRegen param
+
+//Toggle regen on and off
+Func<Health, object[]> toggleRegen = (hpObject) =>
+{
+    object[] paramCopy = getHealthParams(hpObject);
+    return createCurryRegen(getAmount(paramCopy))(getTime(paramCopy))(!getEnabled(paramCopy));
+};
+
+//Generates new param objects
+Func<int, float, object[]> setRegen = (newAmount, newTime) => createCurryRegen(newAmount)(newTime)(true);
+Func<int, Func<float, object[]>> setRegenCurry = (regenAmount) => (regenTime) => setRegen.CurryTwo()(regenAmount)(regenTime);
+
+```
+
+Finally... ALL OF THESE FUNCTIONS ARE 2/2 PURE :D! But sadly, because it's a game, that has to end at some point. I figure the best way to go about it would be to have a function in the HealthController class itself, so any changes are done by calling that function and passing in an an object[].
+
+Here's the unclean code:
+
+```
+//Lets make a player!
+
+Health player = new Health(5, 10f, false);
+
+//Wait, I don't really like those values... hmmm...
+//I'll just turn their regen on to start
+player.SetRegenParams(toggleRegen(player));
+
+//Now the player's regen is enabled!
+//To change the actual values, there are a few ways
+
+player.SetRegenParams(setRegenCurry(25)(15.3f));
+//This would set their regen to 25hp every 15.3 seconds
+
+Health enemy = new Health(); //Just some random default values
+enemy.SetRegenParams(getHealthParams(player)); //Sets them equal to eachother by value, so changing 1 doesn't change the other
+
+
+
+
+```
+
 
 
 
