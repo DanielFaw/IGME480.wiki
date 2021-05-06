@@ -240,7 +240,9 @@ The actual code of the ToggleRegen function doesn't really matter, because neith
 So can I make it pure? I don't think so. I could easily accomplish this OOP style with two ToggleRegen functions, one that takes in no parameters and one that takes in an int and float, but that isn't functional. The definition of a pure function is a function that returns the same output every time with a given input, and doesn't mutate its environment. For ToggleRegen(), I could instead make it take an input for on/off which would at least give me the same result every time, but it still has to have a side effect somewhere down the line to be useful to me. So what can I do to make at least *something* functional for a functional programming final paper? Cheat of course! But first...
 
 ### Currying functions in C#
-Please correct me if I'm wrong, but a lot of what I got out of the class was the importance of currying functions (at least for functional programming). I had seen this before, although I didn't recognize the exact syntax, and it scared the absolute shit out of me. After doing a bit of research into it for C#, I can understand why - it looks 10x more confusing and scary than in Javascript/Observable. From what I can tell, this is what it to multiply 2 numbers together using currying...
+Please correct me if I'm wrong, but a lot of what I got out of the class was the importance of currying functions (at least for functional programming). I had seen this before, although I didn't recognize the exact syntax, and it scared the absolute shit out of me. After doing a bit of research into it for C#, I can understand why - it looks 10x more confusing and scary than in Javascript/Observable.
+
+First off is to try and learn how to curry functions and use them as parameters. Messing around with [this blog post](https://www.c-sharpcorner.com/UploadFile/rmcochran/functional-programming-in-C-Sharp-currying/) and some of the official documentation, I was able to get a pretty good idea about the syntax and stuff for C#, with my (painful.) experimentation down below, going from multiplying 2 numbers together to doing that and throwing it on the end of 3 strings.
 
 ```
 //This would be inside a main method or whatever, 'MultiplyTogether' would be called
@@ -316,13 +318,14 @@ Func<int, string, string> messageThenNum = (number, message) => message + number
 Func<int, Func<string, string>> messageThenNumber = (number) => (message) => messageThenNum.CurryTwo()(number)(message);
 
 //Putting it all together, the final result being multiplying 2 numbers, displaying a string, then tacking the number onto the end
+//Currying curry feels kind of illegal, I keep feeling like I'm about to accidentally explicitly cast something and make my PC explode
 Func<int, int, string, string, string, string> messageAndMultiply = (num1, num2, string1, string2, string3) => messageThenNumber(MultiplyTwoNumbers(num1)(num2))(stringsCurried(string1)(string2)(string3));
 
 Func<int, Func<int, Func<string, Func<string, Func<string, string>>>>> messageCurried = (num1) => (num2) => (string1) => (string2) => (string3) => messageAndMultiply.CurryFive()(num1)(num2)(string1)(string2)(string3);
 
 //Finally, getting it all together for the desired output
-
 string testMessage = messageCurried(5)(7)("My favorite way to use functions ")("is definitely not like this,")(" and a cool number is ");
+//Output: "My favorite way to use functions is definitely not like this, and a cool number is 35"
 
 
 ```
@@ -330,17 +333,12 @@ string testMessage = messageCurried(5)(7)("My favorite way to use functions ")("
 
 ### Big Brain Time
 
-First off is to try and learn how to curry functions and use them as parameters. Messing around with [this blog post](https://www.c-sharpcorner.com/UploadFile/rmcochran/functional-programming-in-C-Sharp-currying/) and some of the official documentation, I was able to get a pretty good idea about the syntax and stuff for C#, so now for the next task.
+After finding out that I can in fact (painfully.) curry functions, I can get back to The Regen Problem.
 
 In class, we often used objects to wrap information to pass between functions. I knew Javascript could do that with no problem (and Observable by association), but I assumed C# wouldn't have this. I honestly assumed the only way I could have an 'object' of different types would be to have an array of strings, and cast those to whatever primitive I wanted, but after a bit of digging through the documentation, I found out that there is a way to do it just like Javascript, just with more hassle and less flexibility because you know, C#.
 
-So, after a lot of researching and trial an error (about 3 hours worth), what about this?
-
-```
-//Assume that myObj is an object's health controller script
-object[] myParams = {5, 1.5f, true};
-
-```
+### Conclusion
+So, after a lot of researching and even more trial and error (about 3.5 hours worth), I came to a dead end on it when time was up. I started to get pretty close, but learning about all of this Func<>, Action<>, and delegate stuff took a long time. I genuinely did sit here for around 12 hours straight and 1. Refactor some code, and 2. Teach myself stuff I was way too afraid to even look at before I started this class.
 
 
 
